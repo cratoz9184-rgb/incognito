@@ -1,0 +1,66 @@
+# Incognito — Apache (hébergement mutualisé classique)
+Options -Indexes -MultiViews
+DirectoryIndex page.php
+ServerSignature Off
+
+<IfModule mod_rewrite.c>
+RewriteEngine On
+
+# HTTPS obligatoire (micro, caméra, cookies sécurisés)
+RewriteCond %{HTTP_HOST} !^(localhost|127\.0\.0\.1)(:\d+)?$
+RewriteCond %{HTTPS} !=on
+RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+# Fichiers sensibles
+RewriteRule (^|/)\.(?!well-known) - [F]
+RewriteRule ^(app|sql|tests|storage)(/|$) - [F]
+
+# API
+RewriteRule ^api/(.*)$ api/index.php [L,QSA]
+
+# Sitemap généré
+RewriteRule ^sitemap\.xml$ page.php [L]
+
+# Le jeu : /jouer (et la racine quand on arrive par un lien d'invitation ?room=XXXX)
+RewriteRule ^jouer/?$ index.html [L]
+RewriteCond %{QUERY_STRING} (^|&)room=[A-Za-z]{4}(&|$)
+RewriteRule ^$ index.html [L]
+RewriteRule ^$ page.php [L]
+
+# Pages serveur (tout ce qui n'est pas un fichier existant et n'est pas la racine)
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^(.+)$ page.php [L]
+</IfModule>
+
+<IfModule mod_headers.c>
+Header always set X-Content-Type-Options "nosniff"
+Header always set X-Frame-Options "DENY"
+Header always set Referrer-Policy "strict-origin-when-cross-origin"
+Header always set Permissions-Policy "camera=(self), microphone=(self), geolocation=(), payment=(self)"
+Header always set Cross-Origin-Opener-Policy "same-origin"
+Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains" "expr=%{HTTPS} == 'on'"
+Header unset X-Powered-By
+# Le jeu (index.html) charge PeerJS depuis unpkg et exécute du code assemblé au démarrage :
+# 'unsafe-inline' et 'unsafe-eval' sont donc nécessaires pour l'instant (voir README, section CSP).
+<FilesMatch "^index\.html$">
+Header set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://unpkg.com https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' blob:; connect-src 'self' wss://0.peerjs.com https://0.peerjs.com https://*.peerjs.com stun: turn: https://unpkg.com https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; frame-ancestors 'none'; base-uri 'none'; object-src 'none'; form-action 'self'"
+</FilesMatch>
+</IfModule>
+
+<IfModule mod_expires.c>
+ExpiresActive On
+ExpiresByType image/webp "access plus 1 year"
+ExpiresByType image/png "access plus 1 month"
+ExpiresByType text/css "access plus 1 week"
+ExpiresByType application/javascript "access plus 1 week"
+ExpiresByType text/javascript "access plus 1 week"
+ExpiresByType text/html "access plus 0 seconds"
+</IfModule>
+
+<IfModule mod_deflate.c>
+AddOutputFilterByType DEFLATE text/html text/css application/javascript text/javascript application/json application/xml image/svg+xml
+</IfModule>
+
+AddType application/manifest+json .webmanifest

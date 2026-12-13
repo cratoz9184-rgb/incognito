@@ -1,0 +1,122 @@
+/* Accueil vitrine — mouvement : apparitions, flottement, cartes qui se retournent, défilement de mots. */
+body.home main{max-width:1080px;padding-bottom:20px}
+.top.scrolled{box-shadow:0 12px 34px rgba(0,0,0,.45)}
+
+/* ---------- hero ---------- */
+.h-hero{display:grid;grid-template-columns:1.05fr .95fr;align-items:center;gap:10px;min-height:min(78vh,680px);padding:26px 0 10px}
+.h-hero-t{position:relative;z-index:2}
+.h-h1{font-size:clamp(38px,7.2vw,78px);line-height:.98;margin:16px 0 0;letter-spacing:-.035em;text-wrap:balance}
+.h-ln{display:block}
+.h-ln.lime{color:#C8F25A}
+.h-sub{font-size:clamp(17px,2.4vw,21px);line-height:1.5;color:#DAD5EC;max-width:520px;margin:18px 0 0}
+.h-sub strong{color:#F4F1EA}
+.h-cta{display:flex;flex-wrap:wrap;gap:14px;margin-top:26px}
+.h-cta .btn{min-height:64px;font-size:21px;padding:0 30px;border-radius:22px}
+.h-play{position:relative;overflow:hidden}
+.h-play::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-20deg);animation:shine 3.8s ease-in-out infinite}
+@keyframes shine{0%,55%{left:-60%}100%{left:130%}}
+.h-trust{list-style:none;display:flex;flex-wrap:wrap;gap:10px;padding:0;margin:26px 0 0}
+.h-trust li{display:flex;align-items:center;gap:8px;padding:8px 14px 8px 10px;border-radius:999px;background:rgba(31,27,46,.86);font-weight:700;font-size:14px;color:#F4F1EA}
+.h-trust svg{width:20px;height:20px;color:#C8F25A}
+.h-trust li::before,.h-trust li::after{content:none}
+
+/* entrée en cascade du hero (CSS pur, pas besoin de JS) */
+.h-in{opacity:0;transform:translateY(22px);animation:hin .8s cubic-bezier(.2,.8,.2,1) forwards}
+.d0{animation-delay:.05s}.d1{animation-delay:.18s}.d2{animation-delay:.32s}.d3{animation-delay:.5s}.d4{animation-delay:.65s}.d5{animation-delay:.8s}
+@keyframes hin{to{opacity:1;transform:none}}
+
+/* scène animée */
+.h-stage{position:relative;aspect-ratio:1/.95;max-width:520px;width:100%;margin:0 auto;--px:0;--py:0}
+.h-glow{position:absolute;inset:8% 6%;border-radius:50%;background:radial-gradient(closest-side,rgba(200,242,90,.28),transparent 72%);filter:blur(10px);animation:pulse 5s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:.7;transform:scale(1)}50%{opacity:1;transform:scale(1.08)}}
+.h-faces{position:absolute;inset:6% 0 8%;transform:translate(calc(var(--px) * 10px),calc(var(--py) * 8px));transition:transform .25s ease-out}
+.h-faces svg{width:100%;height:100%;display:block;filter:drop-shadow(0 18px 30px rgba(0,0,0,.35))}
+.h-card{position:absolute;padding:10px 16px;border-radius:18px;font-family:"Bricolage Grotesque",system-ui,sans-serif;box-shadow:0 8px 0 rgba(0,0,0,.28);transform-style:preserve-3d;animation:cardflip 7s ease-in-out infinite}
+.h-card small{display:block;font:700 11px/1 "Figtree",system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;opacity:.75}
+.h-card b{display:block;font-size:20px;line-height:1.15;margin-top:4px}
+.h-card-a{left:-2%;bottom:6%;background:#C8F25A;color:#14121F;--r:-7deg}
+.h-card-b{right:-2%;bottom:20%;background:#FF6F59;color:#14121F;--r:6deg;animation-delay:-3.5s}
+@keyframes cardflip{0%,6%{transform:rotate(var(--r)) rotateY(90deg);opacity:0}14%,46%{transform:rotate(var(--r)) rotateY(0);opacity:1}54%,100%{transform:rotate(var(--r)) rotateY(-90deg);opacity:0}}
+.h-bub{position:absolute;padding:9px 14px;border-radius:18px 18px 18px 4px;background:#F4F1EA;color:#14121F;font-weight:700;font-size:14px;opacity:0;animation:bub 9s ease-in-out infinite;white-space:nowrap}
+.h-b1{left:4%;top:6%}
+.h-b2{right:0;top:16%;border-radius:18px 18px 4px 18px;animation-delay:3s}
+.h-b3{left:22%;top:36%;animation-delay:6s}
+@keyframes bub{0%{opacity:0;transform:translateY(10px) scale(.85)}6%,24%{opacity:1;transform:none}32%,100%{opacity:0;transform:translateY(-8px) scale(.95)}}
+.h-orb{position:absolute;border-radius:50%;border:3px solid #14121F;box-shadow:0 8px 20px rgba(0,0,0,.4);animation:bob 4.6s ease-in-out infinite;object-fit:cover}
+.h-o1{right:4%;top:2%}.h-o2{left:-2%;top:44%;animation-delay:-1.6s}.h-o3{right:10%;bottom:2%;animation-delay:-3s}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+
+/* défilement de paires de mots */
+.h-marquee{overflow:hidden;margin:26px -18px 0;padding:14px 0;background:rgba(31,27,46,.7);-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.h-track{display:flex;gap:12px;width:max-content;animation:marq 38s linear infinite}
+.h-marquee:hover .h-track{animation-play-state:paused}
+@keyframes marq{to{transform:translateX(-50%)}}
+.h-chip{display:inline-flex;align-items:center;gap:10px;padding:8px 16px;border-radius:999px;background:#2A2540;white-space:nowrap;font-weight:700}
+.h-chip b{color:#C8F25A}.h-chip em{color:#FF6F59;font-style:normal}
+.h-chip i{font-style:normal;color:#A9A3C0;font-size:12px;text-transform:uppercase}
+
+/* sections */
+.h-sec{padding:44px 0 6px}
+.h-h2{font-size:clamp(28px,5vw,44px);margin:0 0 20px;letter-spacing:-.03em}
+.h-h2::before{content:none}
+.h-p{font-size:18px;max-width:640px}
+.h-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.h-steps li{padding:70px 18px 20px;min-height:0}
+.h-steps li b{display:block;font-family:"Bricolage Grotesque",system-ui,sans-serif;font-size:21px;color:#F4F1EA;margin-bottom:6px}
+.h-steps li span{color:#DAD5EC}
+.h-steps li::before{left:18px;top:16px;width:44px;height:44px}
+.h-roles,.h-modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+.h-role,.h-mode{position:relative;padding:22px 20px 22px;border-radius:26px;background:rgba(31,27,46,.86);transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s;color:inherit;text-decoration:none;display:block}
+.h-role:hover,.h-mode:hover{transform:translateY(-8px) rotate(-.6deg)}
+.h-role h3,.h-mode h3{font-size:24px;margin:14px 0 6px}
+.h-role p,.h-mode p{margin:0}
+.h-face{display:grid;place-items:center;width:62px;height:62px;border-radius:20px;font:800 26px/1 "Bricolage Grotesque",system-ui,sans-serif;color:#14121F;transform:rotate(-6deg);transition:transform .3s}
+.h-role:hover .h-face{transform:rotate(8deg) scale(1.1)}
+.civ .h-face{background:#C8F25A}.und .h-face{background:#FF6F59}.whi .h-face{background:#F4F1EA}
+.civ:hover{box-shadow:0 0 0 2px #C8F25A}.und:hover{box-shadow:0 0 0 2px #FF6F59}.whi:hover{box-shadow:0 0 0 2px #F4F1EA}
+.h-mode .ic{display:grid;place-items:center;width:56px;height:56px;border-radius:50%;background:#C8F25A;color:#14121F;box-shadow:0 5px 0 #8FB82A}
+.h-mode:hover{box-shadow:0 0 0 2px #C8F25A}
+.h-mode .more{display:inline-block;margin-top:12px;color:#C8F25A;font-weight:800}
+.h-mode:hover .more{transform:translateX(4px)}
+.h-mode .more{transition:transform .2s}
+
+.h-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:44px 0 6px;padding:26px 18px;border-radius:30px;background:#C8F25A;color:#14121F;box-shadow:0 8px 0 #8FB82A;text-align:center}
+.h-stats b{display:block;font-family:"Bricolage Grotesque",system-ui,sans-serif;font-size:clamp(38px,7vw,56px);line-height:1}
+.h-stats span{font-weight:700}
+
+.h-podium{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.h-pod{display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:22px;background:rgba(31,27,46,.86)}
+.h-pod::before,.h-pod::after{content:none}
+.h-pod:first-child{background:#C8F25A;color:#14121F}
+.h-pod .av{width:48px;height:48px;border-radius:50%;object-fit:cover}
+.h-pod .n{flex:1;min-width:0;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.h-pod .p{font-weight:800;color:#C8F25A}
+.h-pod:first-child .p{color:#14121F}
+.h-empty{display:grid;gap:4px;padding:26px 20px;border-radius:24px;background:rgba(31,27,46,.86);border:2px dashed #3A3456;text-align:center;color:#A9A3C0}
+.h-empty strong{color:#F4F1EA;font-family:"Bricolage Grotesque",system-ui,sans-serif;font-size:22px}
+
+/* apparition au défilement (uniquement si le JS est là) */
+.js .rv{opacity:0;transform:translateY(34px);transition:opacity .7s ease var(--d,0ms),transform .8s cubic-bezier(.2,.8,.2,1) var(--d,0ms)}
+.js .rv.in{opacity:1;transform:none}
+
+@media (max-width:860px){
+  .h-hero{grid-template-columns:1fr;min-height:0;padding-top:12px}
+  .h-stage{max-width:420px;order:-1;margin-bottom:6px}
+  .h-hero-t{text-align:left}
+}
+@media (max-width:520px){
+  .h-cta .btn{flex:1 1 100%}
+  .h-card b{font-size:16px}
+  .h-bub{font-size:12px}
+}
+@media (prefers-reduced-motion:reduce){
+  .h-in,.js .rv{opacity:1!important;transform:none!important}
+  .h-card,.h-bub{opacity:1!important;animation:none!important}
+  .h-bub,.h-card-b{display:none}
+}
+
+/* bouton « Ajouter à l'écran d'accueil » */
+.h-install{display:inline-flex;align-items:center;gap:10px;margin-top:16px;padding:10px 18px 10px 12px;border:2px dashed #3A3456;border-radius:999px;background:transparent;color:#F4F1EA;font:700 15px/1 "Figtree",system-ui,sans-serif;cursor:pointer;transition:border-color .2s,transform .2s,background .2s}
+.h-install svg{width:22px;height:22px;color:#C8F25A}
+.h-install:hover{border-color:#C8F25A;background:rgba(200,242,90,.08);transform:translateY(-2px)}
+.h-install[hidden]{display:none}

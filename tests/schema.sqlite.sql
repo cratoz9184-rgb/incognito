@@ -1,0 +1,67 @@
+-- Incognito — schéma MySQL / MariaDB (utf8mb4)
+CREATE TABLE IF NOT EXISTS users (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  pseudo VARCHAR(16) NOT NULL,
+  pseudo_lc VARCHAR(64) NOT NULL,
+  email VARCHAR(190) NULL,
+  email_lc VARCHAR(190) NULL,
+  pass_hash VARCHAR(255) NOT NULL,
+  avatar INTEGER NOT NULL DEFAULT 0,
+  bio VARCHAR(140) NOT NULL DEFAULT '',
+  xp INTEGER NOT NULL DEFAULT 0,
+  plus_until DATETIME NULL,
+  stripe_customer VARCHAR(64) NULL,
+  banned INTEGER NOT NULL DEFAULT 0,
+  created_at DATETIME NOT NULL,
+  last_seen DATETIME NULL
+);
+
+CREATE TABLE IF NOT EXISTS user_links (
+  user_id INTEGER NOT NULL,
+  network VARCHAR(16) NOT NULL,
+  url VARCHAR(200) NOT NULL,
+  PRIMARY KEY (user_id, network)
+);
+
+CREATE TABLE IF NOT EXISTS monthly_points (
+  user_id INTEGER NOT NULL,
+  ym CHAR(7) NOT NULL,
+  points INTEGER NOT NULL DEFAULT 0,
+  games INTEGER NOT NULL DEFAULT 0,
+  wins INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (user_id, ym)
+);
+
+CREATE TABLE IF NOT EXISTS game_results (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NOT NULL,
+  role VARCHAR(12) NOT NULL,
+  won INTEGER NOT NULL,
+  points INTEGER NOT NULL,
+  created_at DATETIME NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS rooms (
+  code VARCHAR(8) NOT NULL PRIMARY KEY,
+  user_id INTEGER NOT NULL,
+  name VARCHAR(30) NOT NULL,
+  max_players INTEGER NOT NULL DEFAULT 8,
+  players INTEGER NOT NULL DEFAULT 1,
+  voice INTEGER NOT NULL DEFAULT 1,
+  updated_at DATETIME NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS rate_limits (
+  k CHAR(64) NOT NULL PRIMARY KEY,
+  hits INTEGER NOT NULL,
+  reset_at INTEGER NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS stripe_events (
+  id VARCHAR(80) NOT NULL PRIMARY KEY,
+  received_at DATETIME NOT NULL
+);
+
+CREATE UNIQUE INDEX u_pseudo ON users(pseudo_lc);
+CREATE UNIQUE INDEX u_email ON users(email_lc);
+CREATE UNIQUE INDEX u_room_user ON rooms(user_id);

@@ -1,0 +1,9 @@
+incognito-config.php
+config.php
+*.db
+*.sqlite
+storage/*
+!storage/.gitkeep
+.env
+*.log
+.DS_Store
