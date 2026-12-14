@@ -39,7 +39,7 @@ Header always set X-Content-Type-Options "nosniff"
 Header always set X-Frame-Options "DENY"
 Header always set Referrer-Policy "strict-origin-when-cross-origin"
 Header always set Permissions-Policy "camera=(self), microphone=(self), geolocation=(), payment=(self)"
-Header always set Cross-Origin-Opener-Policy "same-origin"
+Header always set Cross-Origin-Opener-Policy "same-origin-allow-popups"
 Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains" "expr=%{HTTPS} == 'on'"
 Header unset X-Powered-By
 # Le jeu (index.html) charge PeerJS depuis unpkg et exécute du code assemblé au démarrage :

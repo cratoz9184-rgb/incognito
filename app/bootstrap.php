@@ -58,7 +58,7 @@ function security_headers(bool $json = false): void
     header('X-Frame-Options: DENY');
     header('Referrer-Policy: strict-origin-when-cross-origin');
     header('Permissions-Policy: camera=(self), microphone=(self), geolocation=(), payment=(self)');
-    header('Cross-Origin-Opener-Policy: same-origin');
+    header('Cross-Origin-Opener-Policy: same-origin-allow-popups');
     if (is_https()) { header('Strict-Transport-Security: max-age=31536000; includeSubDomains'); }
     if ($json) {
         header('Content-Type: application/json; charset=utf-8');
