@@ -46,8 +46,15 @@ function is_https(): bool
 
 function base_url(): string
 {
-    $b = (string) config('base_url', '');
-    return rtrim($b, '/');
+    $b = rtrim((string) config('base_url', ''), '/');
+    // Garde-fou : si la config de production contient encore une adresse locale,
+    // on utilise le vrai domaine du site (liste blanche stricte, pas d'hôte arbitraire).
+    $host = strtolower((string) ($_SERVER['HTTP_HOST'] ?? ''));
+    if (preg_match('#^https?://(localhost|127\.0\.0\.1)(:\d+)?$#i', $b)
+        && preg_match('/^(www\.)?undercover-en-ligne\.fr$/', $host)) {
+        return 'https://undercover-en-ligne.fr';
+    }
+    return $b;
 }
 
 /* ---------- En-têtes de sécurité ---------- */
