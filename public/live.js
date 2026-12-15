@@ -156,6 +156,22 @@
     var svg = card.querySelector("svg"); if (svg && potm) { var im = av(potm.avatar); im.style.width = im.style.height = "72px"; svg.replaceWith(im); }
   }
 
+  function patchHome() {
+    var g = main.querySelector("#gorank");
+    if (!g || g.dataset.live === "1") return;
+    if (!lb) { loadBoard().then(function () { if (lb) patch(); }); return; }
+    g.dataset.live = "1";
+    var spans = g.querySelectorAll("span span"), nm = spans[1], svg = g.querySelector("svg");
+    if (!nm) return;
+    if (potm) {
+      nm.textContent = potm.pseudo;
+      if (svg) { var im = av(potm.avatar); im.style.width = im.style.height = "48px"; svg.replaceWith(im); }
+    } else {
+      nm.textContent = "À prendre !";
+      if (svg) svg.replaceWith(el("span", "width:48px;height:48px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;background:#2A2540;color:#C8F25A;font-size:24px;font-weight:800", "?"));
+    }
+  }
+
   function patchName() {
     var u = window.__incUser; var inp = main.querySelector("#name");
     if (!inp) return;
@@ -177,7 +193,7 @@
 
   function patch() {
     if (busy) return; busy = true;
-    try { patchRank(); patchName(); patchRooms(); patchInstall(); patchLogout(); } finally { busy = false; }
+    try { patchHome(); patchRank(); patchName(); patchRooms(); patchInstall(); patchLogout(); } finally { busy = false; }
   }
 
   document.addEventListener("click", function (e) {
