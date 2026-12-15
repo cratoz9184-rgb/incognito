@@ -259,6 +259,7 @@ who +
 '<div style="display:flex;flex-direction:column;gap:8px">' + rooms + "</div>" +
 '<div class="muted" style="font-size:12px;text-align:center;margin-top:-2px">Exemples de salons. Les vrais salons publics arrivent bientôt.</div>' +
 '<div style="border-radius:18px;background:rgba(31,27,46,.82);padding:12px 14px;display:flex;gap:10px;font-size:13px;color:#A9A3C0;line-height:1.4"><span style="color:#C8F25A;flex:none">' + icon("shield", 22) + "</span><span>Salons 15+ et 18+ séparés. Garde tes infos perso pour toi : pas d'adresse, pas de numéro. Tu peux couper ou signaler un joueur à tout moment.</span></div>" +
+"" +
 "</div>";
 }
 function vCreate() {
@@ -330,6 +331,7 @@ var link = location.origin + "/?room=" + v.code;
 return '<div class="muted" style="text-align:center;font-size:14px;font-weight:700">' + (v.rname ? esc(v.rname) + " · " : "") + 'Code du salon</div><div class="h lobbycode" style="text-align:center;font-size:64px;font-weight:800;letter-spacing:10px;line-height:1.1;color:#C8F25A">' + esc(v.code) + "</div>" +
 '<button id="share" class="btn dark" style="height:52px;font-size:17px;margin-top:6px">' + icon("share", 20) + "Inviter des amis</button>" +
 '<div class="muted" style="font-size:12px;text-align:center;margin-top:6px;word-break:break-all">' + esc(link) + "</div>" +
+"" +
 '<div class="card" style="margin-top:14px"><div class="row" style="margin-bottom:12px;font-size:14px;font-weight:700"><span class="eq"><i></i><i></i><i></i></span><span style="flex:1">Vocal en direct</span><span class="muted">' + n + " / " + (v.rmax || 12) + "</span></div><div class=\"grid3\">" + v.players.map(function (p) { return playerCell(v, p); }).join("") + "</div></div>" +
 (host ? '<button id="mw" class="card" style="width:100%;margin-top:12px;display:flex;align-items:center;gap:12px;text-align:left" aria-pressed="' + (v.settings.mrwhite ? "true" : "false") + '"><span style="flex:1"><span style="display:block;font-size:16px;font-weight:700">Mr. White</span><span class="muted" style="display:block;font-size:13px">' + (v.canMrWhite ? "Un joueur sans mot qui bluffe (dès 4 joueurs)" : "Actif dès 4 joueurs") + '</span></span><span style="width:48px;height:28px;border-radius:14px;padding:3px;background:' + (v.settings.mrwhite ? "#C8F25A" : "#3A3456") + ';display:flex"><span style="width:22px;height:22px;border-radius:11px;background:' + (v.settings.mrwhite ? "#14121F" : "#F4F1EA") + ";margin-left:" + (v.settings.mrwhite ? 20 : 0) + 'px"></span></span></button>' : "") +
 (host ? '<button id="start" class="btn lime" style="margin-top:16px" ' + (n < 3 ? "disabled" : "") + ">" + (n < 3 ? "Il faut 3 joueurs minimum" : "Lancer la partie") + "</button>" : '<div class="card muted" style="margin-top:16px;text-align:center">En attente du lancement par ' + esc(pl(v, v.hostId).name) + "…</div>");
@@ -518,8 +520,13 @@ var fx = $("#fx"), h = "";
 for (var i = 0; i < 70; i++) h += '<i style="left:' + Math.random() * 100 + "%;background:" + COLORS[i % COLORS.length] + ";animation-delay:" + (Math.random() * 0.9).toFixed(2) + "s;animation-duration:" + (2.4 + Math.random() * 2).toFixed(2) + 's"></i>';
 fx.innerHTML = h; setTimeout(function () { fx.innerHTML = ""; }, 5500);
 }
-// Le mode « Tester seul avec 3 bots » a été supprimé. On garde ce nom : local.js s'y accroche pour le mode « un seul téléphone ».
-function startSolo() {}
+function startSolo() {
+if (!A.name.trim()) { A.err = "Choisis un pseudo."; return render(); }
+save("name", A.name.trim()); stopAll(); A.solo = true; A.isHost = true; A.code = "TEST"; A.err = "";
+A.game = G.create("TEST"); G.addPlayer(A.game, { id: A.id, name: A.name, avatar: A.avatar, pid: null });
+[["Léa", 1], ["Max", 2], ["Zoé", 3]].forEach(function (b, i) { G.addPlayer(A.game, { id: "bot" + i, name: b[0], avatar: b[1], pid: null, bot: true }); });
+A.screen = "room"; A.view = null; broadcast();
+}
 function botStep() {
 clearTimeout(botStep.t);
 botStep.t = setTimeout(function () {
