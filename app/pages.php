@@ -253,6 +253,7 @@ function route_page(string $path): never
     }
     if (isset($legal[$path])) { $p = $legal[$path]; render_page($p + ['path' => $path]); }
     if ($path === '/blog') { page_blog(); }
+    if ($path === '/blog/feed.xml') { page_blog_feed(); }
     if (preg_match('#^/blog/([a-z0-9-]+)$#', $path, $m)) { page_blog_article($m[1]); } // inconnu : on retombe sur la 404
     switch ($path) {
         case '/': page_home();
@@ -272,15 +273,19 @@ function sitemap(): never
     security_headers();
     header('Content-Type: application/xml; charset=utf-8');
     header('Cache-Control: public, max-age=3600');
-    $urls = [['/', '1.0', 'weekly'], ['/jouer', '0.9', 'weekly'], ['/classement', '0.8', 'daily'], ['/joueur-du-mois', '0.8', 'daily'], ['/incognito-plus', '0.5', 'monthly'], ['/blog', '0.8', 'weekly']];
-    foreach (blog_articles() as $slug => $a) { $urls[] = ['/blog/' . $slug, '0.7', 'monthly', $a['date']]; }
+    $today = gmdate('Y-m-d');
+    // lastmod seulement quand il est vrai : pages dynamiques = aujourd'hui, articles = leur date, le reste sans date.
+    $posts = blog_articles();
+    $latest = $posts ? reset($posts) : null;
+    $urls = [['/', '1.0', 'weekly', $today], ['/jouer', '0.9', 'weekly'], ['/classement', '0.8', 'daily', $today], ['/joueur-du-mois', '0.8', 'daily', $today], ['/incognito-plus', '0.5', 'monthly']];
+    $urls[] = ['/blog', '0.8', 'weekly'] + ($latest ? [3 => $latest['updated'] ?? $latest['date']] : []);
+    foreach ($posts as $slug => $a) { $urls[] = ['/blog/' . $slug, '0.7', 'monthly', $a['updated'] ?? $a['date']]; }
     foreach (array_keys(content_pages()) as $p) { $urls[] = [$p, '0.9', 'monthly']; }
     foreach (array_keys(legal_pages()) as $p) { $urls[] = [$p, '0.2', 'yearly']; }
-    $today = gmdate('Y-m-d');
     echo '<?xml version="1.0" encoding="UTF-8"?>' . "\n" . '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
     foreach ($urls as $u) {
         [$p, $prio, $freq] = $u;
-        echo '<url><loc>' . h(abs_url($p)) . '</loc><lastmod>' . ($u[3] ?? $today) . '</lastmod><changefreq>' . $freq . '</changefreq><priority>' . $prio . "</priority></url>\n";
+        echo '<url><loc>' . h(abs_url($p)) . '</loc>' . (isset($u[3]) ? '<lastmod>' . $u[3] . '</lastmod>' : '') . '<changefreq>' . $freq . '</changefreq><priority>' . $prio . "</priority></url>\n";
     }
     echo '</urlset>';
     exit;

@@ -36,6 +36,9 @@ function page_home(): never
     $chips = '';
     foreach ($pairs as [$a, $b]) { $chips .= '<span class="h-chip"><b>' . h($a) . '</b><i>vs</i><em>' . h($b) . '</em></span>'; }
 
+    $posts = '';
+    foreach (array_slice(blog_articles(), 0, 3, true) as $slug => $a) { $posts .= blog_card($slug, $a); }
+
     ob_start(); ?>
 <section class="h-hero" id="top">
   <div class="h-hero-t">
@@ -110,6 +113,14 @@ function page_home(): never
   <div class="h-rank rv"><?= $rank ?></div>
   <p class="rv"><a class="btn alt" href="/classement">Voir le classement</a> <a class="btn alt" href="/joueur-du-mois">Joueur du mois</a></p>
 </section>
+
+<?php if ($posts): ?>
+<section class="h-sec" id="blog">
+  <h2 class="h-h2 rv">Conseils pour mieux jouer</h2>
+  <div class="grid rv"><?= $posts ?></div>
+  <p class="rv"><a class="btn alt" href="/blog">Tous les articles</a></p>
+</section>
+<?php endif; ?>
 
 <section class="h-sec" id="faq">
   <h2 class="h-h2 rv">Questions fréquentes</h2>
