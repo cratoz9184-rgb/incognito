@@ -214,8 +214,9 @@ function page_account(): never
 {
     render_page([
         'title' => 'Mon compte | Incognito', 'desc' => 'Gérez votre profil Incognito.', 'path' => '/compte', 'h1' => 'Mon compte',
-        'noindex' => true, 'no_cache' => true,
+        'noindex' => true, 'no_cache' => true, 'google' => true,
         'body' => '<div id="acc-guest" hidden>
+<div id="acc-google" class="card" hidden style="text-align:center"><h2 class="m0">Continuer avec Google</h2><div id="acc-gbtn" style="display:flex;justify-content:center;margin-top:12px;min-height:44px"></div></div>
 <div class="grid"><form class="stack card" id="f-login" autocomplete="on"><h2 class="m0">Connexion</h2>
 <label>Pseudo<input name="pseudo" autocomplete="username" required maxlength="16"></label>
 <label>Mot de passe<input name="password" type="password" autocomplete="current-password" required minlength="8" maxlength="72"></label>
@@ -234,7 +235,7 @@ function page_account(): never
 <p id="acc-admin" hidden><a class="btn" href="/admin">Panel admin</a></p>
 <p><button class="btn alt" id="acc-logout" type="button">Se déconnecter</button> <button class="btn alt" id="acc-delete" type="button">Supprimer mon compte</button></p></div>
 <p id="acc-msg" class="msg" hidden></p>',
-        'extra_js' => ['/assets/account.js?v=2'],
+        'extra_js' => ['/assets/account.js?v=3'],
     ]);
 }
 

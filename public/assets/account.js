@@ -75,5 +75,27 @@
       location.href = j.url;
     });
   });
+  // Connexion Google (même API que sur la page du jeu)
+  function googleButton() {
+    api("GET", "config").then(function (c) {
+      var gid = c && c.google_client_id ? String(c.google_client_id) : "";
+      var box = $("#acc-google"), btn = $("#acc-gbtn");
+      if (!gid || !box || !btn) return;
+      function draw() {
+        if (!window.google || !google.accounts || !google.accounts.id) return;
+        google.accounts.id.initialize({ client_id: gid, ux_mode: "popup", callback: function (r) {
+          api("POST", "google", { credential: r.credential }).then(function (j) {
+            if (!j || !j.ok) { msg((j && j.error) || "Connexion Google impossible.", false); return; }
+            csrf = j.csrf || csrf; load();
+          }).catch(function () { msg("Connexion Google impossible.", false); });
+        } });
+        google.accounts.id.renderButton(btn, { theme: "filled_black", size: "large", shape: "pill", text: "continue_with", locale: "fr", width: 300 });
+        box.hidden = false;
+      }
+      var sc = document.createElement("script"); sc.src = "https://accounts.google.com/gsi/client"; sc.async = true; sc.onload = draw;
+      document.head.appendChild(sc);
+    }).catch(function () {});
+  }
   load();
+  if ($("#acc-google")) googleButton();
 })();
