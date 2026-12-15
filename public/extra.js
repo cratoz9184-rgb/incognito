@@ -60,8 +60,7 @@ function how() {
   c.innerHTML = '<div style="font-size:16px;font-weight:700;margin-bottom:10px">Comment gagner de l\'XP</div>' +
     '<ul style="margin:0;padding-left:18px;font-size:14px;line-height:1.7"><li><b>+15 XP</b> pour chaque partie en ligne terminée</li><li><b>+25 XP</b> de plus si ton camp gagne</li><li>Les parties sur un seul téléphone ne rapportent pas d\'XP</li></ul>' +
     '<div class="muted" style="font-size:13px;line-height:1.5;margin-top:10px">Niveau 2 à 25 XP, niveau 3 à 100, niveau 4 à 225, niveau 5 à 400, niveau 6 à 625, niveau 7 à 900, niveau 8 à 1 225. Chaque niveau te donne un badge. Tu débloques aussi de nouveaux avatars, ta photo au niveau 5 et les GIF au niveau 8.</div>' +
-    '<div style="font-size:14px;font-weight:700;margin-top:10px">Prochain niveau (' + (l + 1) + ') dans ' + left + ' XP</div>' +
-    '<button id="lvprev" class="btn lime hov" type="button" style="margin-top:12px;height:46px;border-radius:16px;width:100%;font-weight:800">Voir l\'animation de niveau</button>';
+    '<div style="font-size:14px;font-weight:700;margin-top:10px">Prochain niveau (' + (l + 1) + ') dans ' + left + ' XP</div>';
   bc.parentNode.insertBefore(c, bc.nextSibling);
 }
 var pend = false;
