@@ -25,7 +25,7 @@ function nav_items(): array
 {
     return [
         ['/jouer', 'Jouer'], ['/classement', 'Classement'], ['/joueur-du-mois', 'Joueur du mois'],
-        ['/comment-jouer-undercover', 'Règles'], ['/incognito-plus', 'Incognito+'], ['/compte', 'Compte'],
+        ['/comment-jouer-undercover', 'Règles'], ['/blog', 'Blog'], ['/incognito-plus', 'Incognito+'], ['/compte', 'Compte'],
     ];
 }
 
@@ -50,7 +50,8 @@ function render_page(array $o): never
     $ld = [];
     $ld[] = ['@context' => 'https://schema.org', '@type' => 'Organization', 'name' => site_name(), 'url' => abs_url('/'), 'logo' => abs_url('/icon.png')];
     $crumbs = [['Accueil', '/']];
-    if ($path !== '/') { $crumbs[] = [(string) ($o['crumb'] ?? $o['h1'] ?? $title), $path]; }
+    if (!empty($o['crumbs'])) { foreach ($o['crumbs'] as $c) { $crumbs[] = $c; } }
+    elseif ($path !== '/') { $crumbs[] = [(string) ($o['crumb'] ?? $o['h1'] ?? $title), $path]; }
     $items = [];
     foreach ($crumbs as $i => $c) { $items[] = ['@type' => 'ListItem', 'position' => $i + 1, 'name' => $c[0], 'item' => abs_url($c[1])]; }
     $ld[] = ['@context' => 'https://schema.org', '@type' => 'BreadcrumbList', 'itemListElement' => $items];
@@ -66,7 +67,7 @@ function render_page(array $o): never
 <link rel="canonical" href="<?= h($canonical) ?>">
 <meta name="robots" content="<?= $noindex ? 'noindex,nofollow' : 'index,follow,max-image-preview:large' ?>">
 <meta name="theme-color" content="#14121F">
-<meta property="og:type" content="website">
+<meta property="og:type" content="<?= h($o['og_type'] ?? 'website') ?>">
 <meta property="og:site_name" content="<?= h(site_name()) ?>">
 <meta property="og:locale" content="fr_FR">
 <meta property="og:title" content="<?= h($title) ?>">
@@ -85,7 +86,7 @@ function render_page(array $o): never
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Figtree:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/site.css?v=3">
+<link rel="stylesheet" href="/assets/site.css?v=4">
 <?php foreach ((array) ($o['extra_css'] ?? []) as $css): ?><link rel="stylesheet" href="<?= h($css) ?>">
 <?php endforeach; ?>
 <?php foreach ((array) ($o['head_js'] ?? []) as $js): ?><script src="<?= h($js) ?>"></script>
@@ -100,7 +101,7 @@ function render_page(array $o): never
 <header class="top">
   <a class="brand" href="/" aria-label="Incognito — accueil"><img src="/logo.webp" alt="" width="36" height="36"><span>INCOGNITO</span></a>
   <nav aria-label="Navigation principale">
-    <?php foreach (nav_items() as $n): ?><a href="<?= h($n[0]) ?>"<?= $n[0] === $path ? ' aria-current="page"' : '' ?>><?= h($n[1]) ?></a><?php endforeach; ?>
+    <?php foreach (nav_items() as $n): ?><a href="<?= h($n[0]) ?>"<?= ($n[0] === $path || ($n[0] === '/blog' && str_starts_with($path, '/blog/'))) ? ' aria-current="page"' : '' ?>><?= h($n[1]) ?></a><?php endforeach; ?>
   </nav>
 </header>
 <main id="main">
@@ -123,6 +124,7 @@ function render_page(array $o): never
     <a href="/mr-white">Mr. White</a>
     <a href="/undercover-un-seul-telephone">Un seul téléphone</a>
     <a href="/undercover-en-ligne-vocal">En ligne en vocal</a>
+    <a href="/blog">Blog</a>
     <a href="/mentions-legales">Mentions légales</a>
     <a href="/confidentialite">Confidentialité</a>
     <a href="/cgu">Conditions</a>

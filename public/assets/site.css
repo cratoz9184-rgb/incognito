@@ -142,3 +142,11 @@ textarea{min-height:90px;resize:vertical}
 .foot nav{display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:center;margin:12px 0}
 .foot nav a{color:#A9A3C0;font-size:14px}
 .foot p{color:#A9A3C0;font-size:13px}
+
+/* blog */
+.post-meta{color:#A9A3C0;font-size:14px;margin:14px 0 0}
+.grid .card .post-meta{margin:0 0 6px}
+.grid .card h3 a{color:#F4F1EA;text-decoration:none}
+.grid .card h3 a:hover{color:#C8F25A}
+.grid .card p{margin:6px 0}
+.lead+.grid{margin-top:18px}
