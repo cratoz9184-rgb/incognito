@@ -1,5 +1,5 @@
 /* Connexion obligatoire pour jouer en ligne (salon, partie rapide, rejoindre).
-   Solo et "un seul téléphone" restent sans compte. Si l'API n'existe pas (démo statique), on ne bloque pas. */
+   "Un seul téléphone" reste sans compte. Si l'API n'existe pas (démo statique), on ne bloque pas. */
 (function () {
   "use strict";
   var csrf = "", user = null, apiOk = null, bypass = false, pending = null, gid = "", gisLoaded = false;
@@ -147,7 +147,7 @@
     ov.id = "gate-ov"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-label", "Connexion");
     var box = el("div", "width:100%;max-width:480px;background:#1F1B2E;border-radius:26px 26px 0 0;padding:22px 20px calc(22px + env(safe-area-inset-bottom));color:#F4F1EA;font-family:'Figtree',system-ui,sans-serif");
     var h = el("div", "font-family:'Bricolage Grotesque',system-ui,sans-serif;font-size:26px;font-weight:800", "Connecte-toi pour jouer en ligne");
-    var p = el("div", "color:#A9A3C0;font-size:14px;margin-top:6px;line-height:1.5", "Gratuit. Ça sert à protéger les salons, garder ton niveau et jouer au classement. Le mode solo et « un seul téléphone » restent sans compte.");
+    var p = el("div", "color:#A9A3C0;font-size:14px;margin-top:6px;line-height:1.5", "Gratuit. Ça sert à protéger les salons, garder ton niveau et jouer au classement. Le mode « un seul téléphone » reste sans compte.");
     var tabs = el("div", "display:flex;gap:8px;margin-top:16px");
     var tl = el("button", "", "Connexion"), tr = el("button", "", "Créer un compte");
     [tl, tr].forEach(function (b) { b.type = "button"; b.style.cssText = "flex:1;height:44px;border-radius:14px;font-weight:700;font-size:15px;border:0;cursor:pointer;font-family:inherit"; });

@@ -194,6 +194,20 @@ function current_user(): ?array
     return $u = $row;
 }
 
+/** Administrateur : session ouverte par une connexion Google dont l'e-mail vérifié est dans la liste admin (voir api_google). */
+function is_admin(): bool
+{
+    return current_user() !== null && !empty($_SESSION['admin']);
+}
+
+function require_admin(): array
+{
+    // 404 et non 403 : on ne révèle pas que le panel existe.
+    $u = current_user();
+    if (!$u || empty($_SESSION['admin'])) { fail('Introuvable.', 404); }
+    return $u;
+}
+
 function require_user(): array
 {
     $u = current_user();

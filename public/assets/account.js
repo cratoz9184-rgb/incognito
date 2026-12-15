@@ -30,7 +30,7 @@
   }
 
   function load() {
-    return api("GET", "me").then(function (j) { csrf = j.csrf || csrf; user = j.user || null; show(); });
+    return api("GET", "me").then(function (j) { csrf = j.csrf || csrf; user = j.user || null; show(); var ad = $("#acc-admin"); if (ad) ad.hidden = !(user && j.admin); });
   }
 
   function auth(path, form) {

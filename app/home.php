@@ -8,7 +8,6 @@ function home_icon(string $name): string
     $p = [
         'mic' => '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>',
         'phone' => '<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>',
-        'bot' => '<rect x="4" y="7" width="16" height="12" rx="4"/><path d="M12 3v4M9 13h.01M15 13h.01M9.5 16.5h5"/>',
         'shield' => '<path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/>',
     ];
     return '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' . ($p[$name] ?? '') . '</svg>';
@@ -19,7 +18,7 @@ function page_home(): never
     $faq = [
         ['Combien de joueurs faut-il pour jouer à Undercover ?', 'Il faut au minimum 3 joueurs. Le jeu fonctionne très bien de 4 à 12 joueurs, avec 1 à 3 undercover et éventuellement un Mr. White.'],
         ['Incognito est-il vraiment gratuit ?', 'Oui. Les trois rôles (Civil, Undercover et Mr. White), le vocal et tous les modes de jeu sont gratuits. Incognito+ est facultatif et ne vend que du confort et de l’identité.'],
-        ['Faut-il créer un compte pour jouer ?', 'Non pour jouer en solo ou sur un seul téléphone. Un compte gratuit est demandé pour jouer en ligne : il protège les salons et garde ton niveau.'],
+        ['Faut-il créer un compte pour jouer ?', 'Non pour jouer sur un seul téléphone. Un compte gratuit est demandé pour jouer en ligne : il protège les salons et garde ton niveau.'],
         ['Peut-on jouer en vocal ?', 'Oui. Le salon en ligne propose un vocal intégré directement dans le navigateur, sans application à installer.'],
         ['Comment jouer à plusieurs avec un seul téléphone ?', 'Chacun découvre son mot en secret à tour de rôle, puis on se parle à voix haute et on vote ensemble sur le même écran.'],
     ];
@@ -96,7 +95,6 @@ function page_home(): never
   <div class="h-modes">
     <a class="h-mode rv" href="/undercover-en-ligne-vocal"><span class="ic"><?= home_icon('mic') ?></span><h3>En ligne, en vocal</h3><p>Crée un salon, partage le code à 4 lettres et parle directement dans le navigateur.</p><span class="more">En savoir plus →</span></a>
     <a class="h-mode rv" href="/undercover-un-seul-telephone"><span class="ic"><?= home_icon('phone') ?></span><h3>Un seul téléphone</h3><p>Pas de compte, rien à installer : le téléphone passe de main en main, on se parle à voix haute.</p><span class="more">En savoir plus →</span></a>
-    <a class="h-mode rv" href="/jouer"><span class="ic"><?= home_icon('bot') ?></span><h3>Entraînement solo</h3><p>Teste le jeu seul avec 3 bots avant de lancer ta première vraie partie.</p><span class="more">Essayer →</span></a>
   </div>
 </section>
 

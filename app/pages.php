@@ -231,9 +231,25 @@ function page_account(): never
 <label>Phrase de présentation (140 max)<textarea name="bio" maxlength="140"></textarea></label>
 <div id="acc-links" class="stack"></div>
 <button class="btn" type="submit">Enregistrer</button></form>
+<p id="acc-admin" hidden><a class="btn" href="/admin">Panel admin</a></p>
 <p><button class="btn alt" id="acc-logout" type="button">Se déconnecter</button> <button class="btn alt" id="acc-delete" type="button">Supprimer mon compte</button></p></div>
 <p id="acc-msg" class="msg" hidden></p>',
-        'extra_js' => ['/assets/account.js?v=1'],
+        'extra_js' => ['/assets/account.js?v=2'],
+    ]);
+}
+
+function page_admin(): void
+{
+    if (!is_admin()) { return; }
+    render_page([
+        'title' => 'Administration | Incognito', 'desc' => 'Administration du site.', 'path' => '/admin', 'h1' => 'Administration',
+        'noindex' => true, 'no_cache' => true,
+        'body' => '<div id="adm-stats" class="adm-stats" aria-live="polite"></div>
+<form id="adm-search" class="adm-search" role="search"><input name="q" type="search" maxlength="60" placeholder="Rechercher un pseudo ou un e-mail" aria-label="Rechercher un joueur"><button class="btn" type="submit">Chercher</button></form>
+<p id="adm-msg" class="msg" hidden></p>
+<div class="adm-wrap"><table id="adm-table"><thead><tr><th>Joueur</th><th>Niveau</th><th>Dernière visite</th><th>Statut</th><th>Actions</th></tr></thead><tbody></tbody></table></div>
+<p class="adm-pager"><button class="btn alt" id="adm-prev" type="button">← Précédent</button> <span id="adm-page" class="muted"></span> <button class="btn alt" id="adm-next" type="button">Suivant →</button></p>',
+        'extra_js' => ['/assets/admin.js?v=1'],
     ]);
 }
 
@@ -263,6 +279,7 @@ function route_page(string $path): never
         case '/joueur-du-mois': page_potm();
         case '/incognito-plus': page_plus();
         case '/compte': page_account();
+        case '/admin': page_admin(); break; // sans droits admin, page_admin() rend la main : la 404 ci-dessous prend le relais
         case '/sitemap.xml': sitemap();
     }
     render_page(['title' => 'Page introuvable | Incognito', 'desc' => 'Cette page n’existe pas.', 'path' => $path, 'h1' => 'Page introuvable', 'noindex' => true, 'status' => 404, 'no_cache' => true,
