@@ -65,6 +65,8 @@ function render_page(array $o): never
 <title><?= h($title) ?></title>
 <meta name="description" content="<?= h($desc) ?>">
 <link rel="canonical" href="<?= h($canonical) ?>">
+<link rel="alternate" hreflang="fr" href="<?= h($canonical) ?>">
+<link rel="alternate" type="application/rss+xml" title="Blog Incognito" href="/blog/feed.xml">
 <meta name="robots" content="<?= $noindex ? 'noindex,nofollow' : 'index,follow,max-image-preview:large' ?>">
 <meta name="theme-color" content="#14121F">
 <meta property="og:type" content="<?= h($o['og_type'] ?? 'website') ?>">
@@ -74,9 +76,16 @@ function render_page(array $o): never
 <meta property="og:description" content="<?= h($desc) ?>">
 <meta property="og:url" content="<?= h($canonical) ?>">
 <meta property="og:image" content="<?= h(abs_url('/og.png')) ?>">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Incognito, le jeu Undercover en ligne">
+<?php if (!empty($o['published'])): ?><meta property="article:published_time" content="<?= h($o['published']) ?>">
+<meta property="article:modified_time" content="<?= h($o['modified'] ?? $o['published']) ?>">
+<?php endif; ?>
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="<?= h($title) ?>">
 <meta name="twitter:description" content="<?= h($desc) ?>">
+<meta name="twitter:image" content="<?= h(abs_url('/og.png')) ?>">
 <link rel="icon" href="/icon.png" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
