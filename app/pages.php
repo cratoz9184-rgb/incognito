@@ -215,27 +215,30 @@ function page_account(): never
     render_page([
         'title' => 'Mon compte | Incognito', 'desc' => 'Gérez votre profil Incognito.', 'path' => '/compte', 'h1' => 'Mon compte',
         'noindex' => true, 'no_cache' => true, 'google' => true,
-        'body' => '<div id="acc-guest" hidden>
-<div id="acc-google" class="card" hidden style="text-align:center"><h2 class="m0">Continuer avec Google</h2><div id="acc-gbtn" style="display:flex;justify-content:center;margin-top:12px;min-height:44px"></div></div>
-<div class="grid"><form class="stack card" id="f-login" autocomplete="on"><h2 class="m0">Connexion</h2>
-<label>Pseudo<input name="pseudo" autocomplete="username" required maxlength="16"></label>
-<label>Mot de passe<input name="password" type="password" autocomplete="current-password" required minlength="8" maxlength="72"></label>
+        'body' => '<div id="acc-guest" hidden class="acc-wrap">
+<div class="card acc-card">
+<div id="acc-google" hidden><div id="acc-gbtn"></div><div class="acc-or"><span>ou</span></div></div>
+<div class="acc-tabs" role="tablist"><button type="button" class="on" data-tab="login" role="tab">Connexion</button><button type="button" data-tab="register" role="tab">Inscription</button></div>
+<form class="acc-form" id="f-login" autocomplete="on">
+<label class="fld"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg><input name="pseudo" placeholder="Pseudo" aria-label="Pseudo" autocomplete="username" required maxlength="16"></label>
+<label class="fld"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><input name="password" type="password" placeholder="Mot de passe" aria-label="Mot de passe" autocomplete="current-password" required minlength="8" maxlength="72"></label>
 <button class="btn" type="submit">Se connecter</button></form>
-<form class="stack card" id="f-register" autocomplete="on"><h2 class="m0">Créer un compte</h2>
-<label>Pseudo<input name="pseudo" autocomplete="username" required minlength="3" maxlength="16"></label>
-<label>Mot de passe (8 caractères minimum)<input name="password" type="password" autocomplete="new-password" required minlength="8" maxlength="72"></label>
-<label>E-mail (facultatif)<input name="email" type="email" autocomplete="email" maxlength="190"></label>
-<button class="btn" type="submit">Créer mon compte</button></form></div></div>
-<div id="acc-user" hidden>
-<div class="card"><h2 class="m0" id="acc-name"></h2><p id="acc-meta" class="muted"></p></div>
-<form class="stack card" id="f-profile"><h2 class="m0">Mon profil</h2>
-<label>Phrase de présentation (140 max)<textarea name="bio" maxlength="140"></textarea></label>
-<div id="acc-links" class="stack"></div>
+<form class="acc-form" id="f-register" autocomplete="on" hidden>
+<label class="fld"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg><input name="pseudo" placeholder="Pseudo" aria-label="Pseudo" autocomplete="username" required minlength="3" maxlength="16"></label>
+<label class="fld"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><input name="password" type="password" placeholder="Mot de passe, 8 caractères min." aria-label="Mot de passe" autocomplete="new-password" required minlength="8" maxlength="72"></label>
+<label class="fld"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 8 8 6 8-6"/></svg><input name="email" type="email" placeholder="E-mail, facultatif" aria-label="E-mail" autocomplete="email" maxlength="190"></label>
+<button class="btn" type="submit">Créer mon compte</button></form>
+</div></div>
+<div id="acc-user" hidden class="acc-wrap">
+<div class="card acc-head"><img id="acc-av" alt="" width="72" height="72"><div><h2 class="m0" id="acc-name"></h2><div class="acc-chips" id="acc-chips"></div></div></div>
+<form class="card acc-card" id="f-profile">
+<label class="fld area"><svg viewBox="0 0 24 24"><path d="M5 5h14v10H9l-4 4z"/></svg><textarea name="bio" maxlength="140" placeholder="Ta phrase de présentation" aria-label="Phrase de présentation"></textarea></label>
+<div id="acc-links" class="acc-links"></div>
 <button class="btn" type="submit">Enregistrer</button></form>
-<p id="acc-admin" hidden><a class="btn" href="/admin">Panel admin</a></p>
-<p><button class="btn alt" id="acc-logout" type="button">Se déconnecter</button> <button class="btn alt" id="acc-delete" type="button">Supprimer mon compte</button></p></div>
+<p id="acc-admin" hidden><a class="btn alt" href="/admin">Panel admin</a></p>
+<div class="acc-foot"><button class="lnk" id="acc-logout" type="button">Se déconnecter</button><button class="lnk dng" id="acc-delete" type="button">Supprimer mon compte</button></div></div>
 <p id="acc-msg" class="msg" hidden></p>',
-        'extra_js' => ['/assets/account.js?v=3'],
+        'extra_js' => ['/assets/account.js?v=4'],
     ]);
 }
 
@@ -246,11 +249,11 @@ function page_admin(): void
         'title' => 'Administration | Incognito', 'desc' => 'Administration du site.', 'path' => '/admin', 'h1' => 'Administration',
         'noindex' => true, 'no_cache' => true,
         'body' => '<div id="adm-stats" class="adm-stats" aria-live="polite"></div>
-<form id="adm-search" class="adm-search" role="search"><input name="q" type="search" maxlength="60" placeholder="Rechercher un pseudo ou un e-mail" aria-label="Rechercher un joueur"><button class="btn" type="submit">Chercher</button></form>
+<form id="adm-search" class="adm-search" role="search"><label class="fld"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input name="q" type="search" maxlength="60" placeholder="Rechercher" aria-label="Rechercher un joueur"></label><button class="btn" type="submit">OK</button></form>
 <p id="adm-msg" class="msg" hidden></p>
-<div class="adm-wrap"><table id="adm-table"><thead><tr><th>Joueur</th><th>Niveau</th><th>Dernière visite</th><th>Statut</th><th>Actions</th></tr></thead><tbody></tbody></table></div>
-<p class="adm-pager"><button class="btn alt" id="adm-prev" type="button">← Précédent</button> <span id="adm-page" class="muted"></span> <button class="btn alt" id="adm-next" type="button">Suivant →</button></p>',
-        'extra_js' => ['/assets/admin.js?v=2'],
+<div class="adm-wrap"><table id="adm-table"><thead><tr><th>Joueur</th><th>Niveau</th><th>Vu</th><th>Statut</th><th>Actions</th></tr></thead><tbody></tbody></table></div>
+<p class="adm-pager"><button class="btn alt" id="adm-prev" type="button">←</button> <span id="adm-page" class="muted"></span> <button class="btn alt" id="adm-next" type="button">→</button></p>',
+        'extra_js' => ['/assets/admin.js?v=3'],
     ]);
 }
 
