@@ -454,20 +454,67 @@ function api_admin_stats(): never
 {
     require_admin();
     $now = time();
-    $d7 = gmdate('Y-m-d H:i:s', $now - 7 * 86400);
-    $d1 = gmdate('Y-m-d H:i:s', $now - 86400);
+    $t = static fn (int $sec): string => gmdate('Y-m-d H:i:s', $now - $sec);
     $n = static fn (string $sql, array $p = []): int => (int) q($sql, $p)->fetchColumn();
-    out(['ok' => true, 'stats' => [
-        'users' => $n('SELECT COUNT(*) FROM users'),
-        'new_7d' => $n('SELECT COUNT(*) FROM users WHERE created_at >= ?', [$d7]),
-        'active_24h' => $n('SELECT COUNT(*) FROM users WHERE last_seen >= ?', [$d1]),
-        'active_7d' => $n('SELECT COUNT(*) FROM users WHERE last_seen >= ?', [$d7]),
-        'plus' => $n('SELECT COUNT(*) FROM users WHERE plus_until > ?', [now_sql()]),
+    $today = gmdate('Y-m-d') . ' 00:00:00';
+    $month = gmdate('Y-m') . '-01 00:00:00';
+
+    $rooms = q('SELECT COUNT(*) AS c, COALESCE(SUM(players),0) AS p FROM rooms WHERE updated_at >= ?', [$t(120)])->fetch();
+    $games7 = $n('SELECT COUNT(*) FROM game_results WHERE created_at >= ?', [$t(7 * 86400)]);
+
+    // courbes : 14 derniers jours (jours UTC, comblés à 0)
+    $series = static function (string $sql) use ($now): array {
+        $from = gmdate('Y-m-d', $now - 13 * 86400) . ' 00:00:00';
+        $map = [];
+        foreach (q($sql, [$from])->fetchAll() as $r) { $map[(string) $r['d']] = (int) $r['c']; }
+        $out = [];
+        for ($i = 13; $i >= 0; $i--) { $d = gmdate('Y-m-d', $now - $i * 86400); $out[] = ['d' => $d, 'c' => $map[$d] ?? 0]; }
+        return $out;
+    };
+    $day = static fn (string $col): string => str_starts_with((string) config('db_dsn', ''), 'sqlite:') ? "substr($col,1,10)" : "DATE($col)";
+    $signups = $series('SELECT ' . $day('created_at') . ' AS d, COUNT(*) AS c FROM users WHERE created_at >= ? GROUP BY d');
+    $games = $series('SELECT ' . $day('created_at') . ' AS d, COUNT(*) AS c FROM game_results WHERE created_at >= ? GROUP BY d');
+
+    $roles = [];
+    foreach (q('SELECT role, COUNT(*) AS c, COALESCE(SUM(won),0) AS w FROM game_results GROUP BY role')->fetchAll() as $r) {
+        $roles[$r['role']] = ['games' => (int) $r['c'], 'wins' => (int) $r['w']];
+    }
+    $top = [];
+    foreach (q('SELECT u.pseudo, m.points, m.games, m.wins FROM monthly_points m JOIN users u ON u.id = m.user_id WHERE m.ym = ? ORDER BY m.points DESC LIMIT 5', [ym()])->fetchAll() as $r) {
+        $top[] = ['pseudo' => $r['pseudo'], 'points' => (int) $r['points'], 'games' => (int) $r['games'], 'wins' => (int) $r['wins']];
+    }
+    $recent = [];
+    foreach (q('SELECT pseudo, google_sub, created_at FROM users ORDER BY id DESC LIMIT 5')->fetchAll() as $r) {
+        $recent[] = ['pseudo' => $r['pseudo'], 'google' => $r['google_sub'] !== null, 'created_at' => $r['created_at']];
+    }
+    $total = $n('SELECT COUNT(*) FROM users');
+    $plus = $n('SELECT COUNT(*) FROM users WHERE plus_until > ?', [now_sql()]);
+
+    out(['ok' => true, 'now' => now_sql(), 'stats' => [
+        'online_now' => $n('SELECT COUNT(*) FROM users WHERE last_seen >= ?', [$t(300)]),
+        'online_15m' => $n('SELECT COUNT(*) FROM users WHERE last_seen >= ?', [$t(900)]),
+        'rooms_open' => (int) $rooms['c'],
+        'players_in_rooms' => (int) $rooms['p'],
+        'active_24h' => $n('SELECT COUNT(*) FROM users WHERE last_seen >= ?', [$t(86400)]),
+        'active_7d' => $n('SELECT COUNT(*) FROM users WHERE last_seen >= ?', [$t(7 * 86400)]),
+        'active_30d' => $n('SELECT COUNT(*) FROM users WHERE last_seen >= ?', [$t(30 * 86400)]),
+        'users' => $total,
+        'new_today' => $n('SELECT COUNT(*) FROM users WHERE created_at >= ?', [$today]),
+        'new_7d' => $n('SELECT COUNT(*) FROM users WHERE created_at >= ?', [$t(7 * 86400)]),
+        'new_30d' => $n('SELECT COUNT(*) FROM users WHERE created_at >= ?', [$t(30 * 86400)]),
+        'google_users' => $n('SELECT COUNT(*) FROM users WHERE google_sub IS NOT NULL'),
+        'with_email' => $n('SELECT COUNT(*) FROM users WHERE email IS NOT NULL'),
+        'plus' => $plus,
+        'plus_rate' => $total > 0 ? round($plus * 100 / $total, 1) : 0,
         'banned' => $n('SELECT COUNT(*) FROM users WHERE banned = 1'),
-        'games_7d' => $n('SELECT COUNT(*) FROM game_results WHERE created_at >= ?', [$d7]),
+        'games_today' => $n('SELECT COUNT(*) FROM game_results WHERE created_at >= ?', [$today]),
+        'games_7d' => $games7,
+        'games_month' => $n('SELECT COUNT(*) FROM game_results WHERE created_at >= ?', [$month]),
         'games_total' => $n('SELECT COUNT(*) FROM game_results'),
-        'rooms_open' => $n('SELECT COUNT(*) FROM rooms WHERE updated_at >= ?', [gmdate('Y-m-d H:i:s', $now - 120)]),
-    ]]);
+        'players_playing_7d' => $n('SELECT COUNT(DISTINCT user_id) FROM game_results WHERE created_at >= ?', [$t(7 * 86400)]),
+        'xp_total' => $n('SELECT COALESCE(SUM(xp),0) FROM users'),
+        'avg_xp' => $total > 0 ? round((float) q('SELECT AVG(xp) FROM users')->fetchColumn(), 1) : 0,
+    ], 'roles' => $roles, 'signups' => $signups, 'games_series' => $games, 'top_month' => $top, 'recent' => $recent]);
 }
 
 function api_admin_users(): never

@@ -12,17 +12,70 @@
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
   function day(s) { return s ? String(s).slice(0, 10).split("-").reverse().join("/") : "—"; }
 
-  var LABELS = [["users", "Joueurs"], ["new_7d", "Nouveaux (7 j)"], ["active_24h", "Actifs (24 h)"], ["active_7d", "Actifs (7 j)"], ["plus", "Incognito+"], ["banned", "Suspendus"], ["games_7d", "Parties (7 j)"], ["games_total", "Parties (total)"], ["rooms_open", "Salons ouverts"]];
+  var GROUPS = [
+    ["En direct", [["online_now", "Joueurs en ligne (5 min)"], ["online_15m", "Vus (15 min)"], ["rooms_open", "Salons ouverts"], ["players_in_rooms", "Joueurs en salon"]]],
+    ["Joueurs", [["users", "Comptes au total"], ["new_today", "Nouveaux aujourd'hui"], ["new_7d", "Nouveaux (7 j)"], ["new_30d", "Nouveaux (30 j)"], ["active_24h", "Actifs (24 h)"], ["active_7d", "Actifs (7 j)"], ["active_30d", "Actifs (30 j)"], ["google_users", "Comptes Google"], ["with_email", "Avec e-mail"]]],
+    ["Parties", [["games_today", "Aujourd'hui"], ["games_7d", "7 jours"], ["games_month", "Ce mois-ci"], ["games_total", "Total"], ["players_playing_7d", "Joueurs ayant joué (7 j)"]]],
+    ["Business et modération", [["plus", "Incognito+ actifs"], ["plus_rate", "Taux Incognito+ (%)"], ["banned", "Suspendus"], ["xp_total", "XP distribué"], ["avg_xp", "XP moyen par joueur"]]]
+  ];
+  var ROLES = { civil: "Civil", undercover: "Undercover", mrwhite: "Mr. White" };
+  var lastStats = 0;
+
+  function fmt(n) { return typeof n === "number" ? n.toLocaleString("fr-FR") : String(n); }
+
+  function bars(title, data) {
+    var c = el("div", "card adm-chart"); c.appendChild(el("h3", "m0", title));
+    var max = 1; data.forEach(function (x) { if (x.c > max) max = x.c; });
+    var row = el("div", "adm-bars");
+    data.forEach(function (x) {
+      var col = el("div", "adm-col"); var bar = el("i"); bar.style.height = Math.max(3, Math.round(x.c * 100 / max)) + "%";
+      bar.title = day(x.d) + " : " + x.c; col.appendChild(el("span", "adm-n", String(x.c))); col.appendChild(bar);
+      col.appendChild(el("span", "adm-d", x.d.slice(8, 10))); row.appendChild(col);
+    });
+    c.appendChild(row); return c;
+  }
+
+  function list(title, items) {
+    var c = el("div", "card"); c.appendChild(el("h3", "m0", title));
+    var ul = el("ul", "adm-list");
+    if (!items.length) ul.appendChild(el("li", "muted", "Rien pour l'instant."));
+    items.forEach(function (t) { ul.appendChild(el("li", "", t)); });
+    c.appendChild(ul); return c;
+  }
 
   function loadStats() {
     api("GET", "admin/stats").then(function (j) {
       var box = $("#adm-stats"); box.textContent = "";
       if (!j.ok) { msg(j.error || "Accès refusé.", false); return; }
-      LABELS.forEach(function (l) {
-        var c = el("div", "card adm-stat"); c.appendChild(el("b", "", String(j.stats[l[0]]))); c.appendChild(el("span", "muted", l[1])); box.appendChild(c);
+      lastStats = Date.now();
+      GROUPS.forEach(function (g) {
+        box.appendChild(el("h2", "adm-h", g[0]));
+        var grid = el("div", "adm-grid");
+        g[1].forEach(function (l) {
+          var c = el("div", "card adm-stat" + (l[0] === "online_now" ? " live" : ""));
+          c.appendChild(el("b", "", fmt(j.stats[l[0]]))); c.appendChild(el("span", "muted", l[1])); grid.appendChild(c);
+        });
+        box.appendChild(grid);
       });
+      box.appendChild(el("h2", "adm-h", "Évolution (14 derniers jours)"));
+      var ch = el("div", "adm-grid2");
+      ch.appendChild(bars("Inscriptions par jour", j.signups)); ch.appendChild(bars("Parties par jour", j.games_series));
+      box.appendChild(ch);
+      box.appendChild(el("h2", "adm-h", "Détails"));
+      var d = el("div", "adm-grid2");
+      var rl = Object.keys(ROLES).map(function (k) {
+        var r = j.roles[k] || { games: 0, wins: 0 };
+        return ROLES[k] + " : " + r.games + " parties, " + (r.games ? Math.round(r.wins * 100 / r.games) : 0) + " % de victoires";
+      });
+      d.appendChild(list("Rôles joués", rl));
+      d.appendChild(list("Top du mois", j.top_month.map(function (t, i) { return (i + 1) + ". " + t.pseudo + " : " + t.points + " pts (" + t.games + " parties)"; })));
+      d.appendChild(list("Derniers inscrits", j.recent.map(function (u) { return u.pseudo + (u.google ? " (Google)" : "") + " · " + day(u.created_at); })));
+      box.appendChild(d);
+      var note = el("p", "muted adm-note", "Mise à jour automatique toutes les 30 secondes. « En ligne » = comptes connectés vus il y a moins de 5 minutes : les visiteurs sans compte ne sont pas comptés. Les jours sont en heure UTC.");
+      box.appendChild(note);
     });
   }
+  setInterval(function () { if (!document.hidden) loadStats(); }, 30000);
 
   function button(label, fn, cls) {
     var b = el("button", "btn " + (cls || "alt"), label); b.type = "button"; b.addEventListener("click", fn); return b;
