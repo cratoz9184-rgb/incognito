@@ -250,7 +250,7 @@ function page_admin(): void
 <p id="adm-msg" class="msg" hidden></p>
 <div class="adm-wrap"><table id="adm-table"><thead><tr><th>Joueur</th><th>Niveau</th><th>Dernière visite</th><th>Statut</th><th>Actions</th></tr></thead><tbody></tbody></table></div>
 <p class="adm-pager"><button class="btn alt" id="adm-prev" type="button">← Précédent</button> <span id="adm-page" class="muted"></span> <button class="btn alt" id="adm-next" type="button">Suivant →</button></p>',
-        'extra_js' => ['/assets/admin.js?v=1'],
+        'extra_js' => ['/assets/admin.js?v=2'],
     ]);
 }
 

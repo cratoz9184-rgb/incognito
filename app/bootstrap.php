@@ -191,6 +191,10 @@ function current_user(): ?array
     if ($id <= 0) { return $u = null; }
     $row = q('SELECT id, pseudo, email, avatar, bio, xp, plus_until, created_at, banned FROM users WHERE id = ?', [$id])->fetch();
     if (!$row || (int) $row['banned'] === 1) { $_SESSION = []; return $u = null; }
+    if (time() - (int) ($_SESSION['seen'] ?? 0) >= 60) { // présence : « en ligne » = vu il y a moins de 5 min
+        $_SESSION['seen'] = time();
+        q('UPDATE users SET last_seen = ? WHERE id = ?', [gmdate('Y-m-d H:i:s'), $id]);
+    }
     return $u = $row;
 }
 

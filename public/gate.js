@@ -18,6 +18,7 @@
       apiOk = true; csrf = j.csrf || ""; user = j.user || null; window.__incUser = user; window.__incPI = j.pseudo_info || null;
     }).catch(function () { apiOk = false; });
   }
+  setInterval(function () { if (user && !document.hidden) { api("GET", "me").catch(function () {}); } }, 120000);
   refresh().then(function () {
     if (apiOk !== true) return;
     renderChip();
