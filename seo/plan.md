@@ -32,9 +32,16 @@ Tout le reste est automatique : liste `/blog`, page d'accueil (3 derniers), site
 3. `python3 tests/blog_check.py` doit finir avec « Erreurs : 0 » (200 partout, un seul h1, titres ≤ 60, descriptions 120-170, JSON-LD valides, aucun lien cassé, sitemap, RSS, redirections).
 4. `tests/api_test.py` : dans le bac à sable il s'arrête à « me connecté » (29 OK) à cause du cookie Secure sur http. Ce comportement existe déjà sur `main`, sans lien avec le blog : vérifier seulement que le nombre de OK ne baisse pas.
 
+## Après publication (notifier les moteurs)
+Une fois l'article en ligne (vérifié avec Firecrawl), notifier IndexNow (Bing, Yandex, Naver, Seznam, Yep) :
+`curl -s -o /dev/null -w "%{http_code}\n" "https://api.indexnow.org/indexnow?url=https://undercover-en-ligne.fr/blog/<slug>&key=3ecea39e1a9f206700675535f0ea28a0"`
+(200 ou 202 = reçu). La clé est publique : le fichier `public/3ecea39e1a9f206700675535f0ea28a0.txt` la prouve. Ne notifier que les URL nouvelles ou modifiées, jamais en boucle.
+Si le réseau refuse l'appel (403), ne pas contourner : le noter dans le rapport.
+Google (y compris ses réponses IA) n'a pas d'équivalent : il passe par le sitemap et Search Console, Dan s'en occupe.
+
 ## Fait pour le SEO technique (15/12/2026)
 Balises title/description/canonical/hreflang/Open Graph (image 1200×630 avec alt)/Twitter, données structurées (Organization, BreadcrumbList, BlogPosting, FAQPage, Blog, WebSite, WebApplication),
-sitemap avec `lastmod` seulement quand il est vrai, flux RSS, une seule adresse par page (www → domaine nu, « / » final supprimé), blog relié depuis le menu, le pied de page et l'accueil.
+`robots.txt` qui autorise explicitement les robots de recherche IA (OAI-SearchBot, ChatGPT-User, Claude-SearchBot, Claude-User, PerplexityBot, Perplexity-User), `/llms.txt` généré (résumé du site pour les assistants IA ; aucune IA n'est tenue de le lire), clé IndexNow, sitemap avec `lastmod` seulement quand il est vrai, flux RSS, une seule adresse par page (www → domaine nu, « / » final supprimé), blog relié depuis le menu, le pied de page et l'accueil.
 
 ## À faire côté Dan (hors code)
 Envoyer `https://undercover-en-ligne.fr/sitemap.xml` à Google Search Console (et Bing Webmaster Tools), puis demander l'indexation de `/blog` et de `/`.
