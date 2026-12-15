@@ -159,7 +159,7 @@ function api_profile(): never
     $avatar = isset($b['avatar']) ? (int) $b['avatar'] : (int) $u['avatar'];
     if ($avatar < 0 || $avatar > 15) { fail('Avatar invalide.', 422); }
     // les avatars de niveau élevé ne sont pas utilisables avant d'avoir le niveau requis
-    if ($avatar >= 8 && level_for((int) $u['xp']) < 3 && !is_plus($u)) { fail('Avatar verrouillé pour l’instant.', 403); }
+    if ($avatar >= 8 && $avatar !== (int) $u['avatar'] && level_for((int) $u['xp']) < [2, 3, 4, 5, 6, 8, 10, 12][$avatar - 8] && !is_plus($u)) { fail('Avatar verrouillé pour l’instant.', 403); }
 
     $links = [];
     if (isset($b['links']) && is_array($b['links'])) {
