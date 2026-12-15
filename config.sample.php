@@ -24,4 +24,6 @@ return [
     'legal_host' => 'Nom et adresse de votre hébergeur',
 
     'blocked_words' => [],                         // mots interdits en plus dans les pseudos
+    // Comptes Google autorisés à ouvrir /admin (en plus de cratoz9184@gmail.com, déjà prévu dans le code) :
+    // 'admin_emails' => ['autre@exemple.fr'],
 ];

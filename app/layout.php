@@ -95,7 +95,7 @@ function render_page(array $o): never
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Figtree:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/site.css?v=4">
+<link rel="stylesheet" href="/assets/site.css?v=5">
 <?php foreach ((array) ($o['extra_css'] ?? []) as $css): ?><link rel="stylesheet" href="<?= h($css) ?>">
 <?php endforeach; ?>
 <?php foreach ((array) ($o['head_js'] ?? []) as $js): ?><script src="<?= h($js) ?>"></script>

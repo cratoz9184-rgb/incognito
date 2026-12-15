@@ -14,7 +14,7 @@ function route_api(string $method, string $path): never
     // Le webhook Stripe est signé et n'utilise ni session ni CSRF.
     if ($path === 'stripe-webhook' && $method === 'POST') { stripe_webhook(); }
 
-    $public_get = ['csrf', 'me', 'leaderboard', 'potm', 'rooms', 'config'];
+    $public_get = ['csrf', 'me', 'leaderboard', 'potm', 'rooms', 'config', 'admin/stats', 'admin/users']; // admin/* : contrôle d'accès dans le handler
     if ($method === 'GET') {
         if (!in_array($path, $public_get, true)) { fail('Introuvable.', 404); }
     } elseif ($method === 'POST') {
@@ -43,6 +43,10 @@ function route_api(string $method, string $path): never
         case 'rooms/close': api_rooms_close();
         case 'checkout':    api_checkout();
         case 'delete-account': api_delete_account();
+        case 'admin/stats': api_admin_stats();
+        case 'admin/users': api_admin_users();
+        case 'admin/ban':   api_admin_ban();
+        case 'admin/plus':  api_admin_plus();
     }
     fail('Introuvable.', 404);
 }
@@ -57,7 +61,7 @@ function user_links(int $uid): array
 function api_me(): never
 {
     $u = current_user();
-    $o = ['ok' => true, 'csrf' => csrf_token(), 'user' => null];
+    $o = ['ok' => true, 'csrf' => csrf_token(), 'user' => null, 'admin' => $u !== null && !empty($_SESSION['admin'])];
     if ($u) {
         $o['user'] = public_user($u, true) + ['links' => user_links((int) $u['id'])];
         $m = q('SELECT points, games, wins FROM monthly_points WHERE user_id = ? AND ym = ?', [$u['id'], ym()])->fetch();
@@ -75,6 +79,7 @@ function set_session_user(int $id): void
     start_session();
     session_regenerate_id(true);
     $_SESSION['uid'] = $id;
+    $_SESSION['admin'] = false; // l'accès admin n'est donné que par api_google, jamais par un autre mode de connexion
     $_SESSION['csrf'] = bin2hex(random_bytes(24));
 }
 
@@ -394,6 +399,7 @@ function api_google(): never
         $id = (int) db()->lastInsertId();
     }
     set_session_user($id);
+    $_SESSION['admin'] = admin_email_ok($t); // e-mail confirmé par Google à CETTE connexion (pas l'e-mail stocké en base)
     $u = q('SELECT id, pseudo, email, avatar, bio, xp, plus_until, created_at, banned FROM users WHERE id = ?', [$id])->fetch();
     out(['ok' => true, 'new_account' => !$row, 'csrf' => csrf_token(), 'user' => public_user($u, true) + ['links' => user_links($id)]]);
 }
@@ -424,4 +430,104 @@ function api_pseudo(): never
     try { q('UPDATE users SET pseudo = ?, pseudo_lc = ?, pseudo_changed_at = ?, pseudo_changes = ? WHERE id = ?', [$pseudo, $lc, $stamp, $initial ? $done : $done + 1, $u['id']]); }
     catch (PDOException) { fail('Ce pseudo est déjà pris.', 409); }
     out(['ok' => true, 'pseudo' => $pseudo, 'next_change' => $initial ? null : $stamp + $wait, 'changes_left' => is_plus($u) ? null : max(0, 3 - ($initial ? $done : $done + 1))]);
+}
+
+
+/* ---------- Administration ---------- */
+
+/** E-mails autorisés : liste par défaut + 'admin_emails' de la configuration (hors dépôt). */
+function admin_emails(): array
+{
+    $list = array_merge(['cratoz9184@gmail.com'], (array) config('admin_emails', []));
+    return array_values(array_unique(array_filter(array_map(static fn ($e): string => mb_strtolower(trim((string) $e)), $list))));
+}
+
+/** Vrai seulement si Google a confirmé cet e-mail dans le jeton qui vient d'être vérifié. */
+function admin_email_ok(array $t): bool
+{
+    $verified = ($t['email_verified'] ?? false) === true || ($t['email_verified'] ?? '') === 'true';
+    $email = mb_strtolower(trim((string) ($t['email'] ?? '')));
+    return $verified && $email !== '' && in_array($email, admin_emails(), true);
+}
+
+function api_admin_stats(): never
+{
+    require_admin();
+    $now = time();
+    $d7 = gmdate('Y-m-d H:i:s', $now - 7 * 86400);
+    $d1 = gmdate('Y-m-d H:i:s', $now - 86400);
+    $n = static fn (string $sql, array $p = []): int => (int) q($sql, $p)->fetchColumn();
+    out(['ok' => true, 'stats' => [
+        'users' => $n('SELECT COUNT(*) FROM users'),
+        'new_7d' => $n('SELECT COUNT(*) FROM users WHERE created_at >= ?', [$d7]),
+        'active_24h' => $n('SELECT COUNT(*) FROM users WHERE last_seen >= ?', [$d1]),
+        'active_7d' => $n('SELECT COUNT(*) FROM users WHERE last_seen >= ?', [$d7]),
+        'plus' => $n('SELECT COUNT(*) FROM users WHERE plus_until > ?', [now_sql()]),
+        'banned' => $n('SELECT COUNT(*) FROM users WHERE banned = 1'),
+        'games_7d' => $n('SELECT COUNT(*) FROM game_results WHERE created_at >= ?', [$d7]),
+        'games_total' => $n('SELECT COUNT(*) FROM game_results'),
+        'rooms_open' => $n('SELECT COUNT(*) FROM rooms WHERE updated_at >= ?', [gmdate('Y-m-d H:i:s', $now - 120)]),
+    ]]);
+}
+
+function api_admin_users(): never
+{
+    require_admin();
+    $term = trim((string) ($_GET['q'] ?? ''));
+    $page = max(0, min(10000, (int) ($_GET['page'] ?? 0)));
+    $per = 25;
+    $where = '';
+    $p = [];
+    if ($term !== '') {
+        $like = '%' . str_replace(['!', '%', '_'], ['!!', '!%', '!_'], mb_strtolower(mb_substr($term, 0, 60))) . '%';
+        $where = " WHERE pseudo_lc LIKE ? ESCAPE '!' OR email_lc LIKE ? ESCAPE '!'";
+        $p = [$like, $like];
+    }
+    $total = (int) q('SELECT COUNT(*) FROM users' . $where, $p)->fetchColumn();
+    $rows = q('SELECT id, pseudo, email, google_sub, xp, plus_until, banned, created_at, last_seen FROM users' . $where . ' ORDER BY id DESC LIMIT ' . $per . ' OFFSET ' . ($page * $per), $p)->fetchAll();
+    $users = [];
+    foreach ($rows as $r) {
+        $users[] = [
+            'id' => (int) $r['id'], 'pseudo' => $r['pseudo'], 'email' => $r['email'], 'google' => $r['google_sub'] !== null,
+            'level' => level_for((int) $r['xp']), 'xp' => (int) $r['xp'], 'plus' => is_plus($r), 'plus_until' => $r['plus_until'],
+            'banned' => (int) $r['banned'] === 1, 'created_at' => $r['created_at'], 'last_seen' => $r['last_seen'],
+        ];
+    }
+    out(['ok' => true, 'total' => $total, 'page' => $page, 'per' => $per, 'users' => $users]);
+}
+
+function api_admin_ban(): never
+{
+    $me = require_admin();
+    $b = body();
+    $id = (int) ($b['id'] ?? 0);
+    $ban = !empty($b['banned']);
+    if ($id <= 0) { fail('Joueur invalide.', 400); }
+    if ($id === (int) $me['id']) { fail('Tu ne peux pas te suspendre toi-même.', 400); }
+    $row = q('SELECT id, pseudo FROM users WHERE id = ?', [$id])->fetch();
+    if (!$row) { fail('Joueur introuvable.', 404); }
+    q('UPDATE users SET banned = ? WHERE id = ?', [$ban ? 1 : 0, $id]);
+    if ($ban) { q('DELETE FROM rooms WHERE user_id = ?', [$id]); }
+    error_log('ADMIN ' . $me['id'] . ($ban ? ' suspend ' : ' réactive ') . $id);
+    out(['ok' => true]);
+}
+
+/** Offre (days = 30) ou retire (days = 0) Incognito+ à la main. */
+function api_admin_plus(): never
+{
+    $me = require_admin();
+    $b = body();
+    $id = (int) ($b['id'] ?? 0);
+    $days = (int) ($b['days'] ?? 0);
+    if ($id <= 0 || !in_array($days, [0, 30], true)) { fail('Demande invalide.', 400); }
+    $row = q('SELECT plus_until FROM users WHERE id = ?', [$id])->fetch();
+    if (!$row) { fail('Joueur introuvable.', 404); }
+    if ($days === 0) {
+        q('UPDATE users SET plus_until = NULL WHERE id = ?', [$id]);
+    } else {
+        $from = max(time(), !empty($row['plus_until']) ? (int) strtotime($row['plus_until'] . ' UTC') : 0);
+        q('UPDATE users SET plus_until = ? WHERE id = ?', [gmdate('Y-m-d H:i:s', $from + $days * 86400), $id]);
+    }
+    error_log('ADMIN ' . $me['id'] . ' plus ' . $days . ' pour ' . $id);
+    out(['ok' => true]);
 }
