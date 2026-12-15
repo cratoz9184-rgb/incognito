@@ -44,7 +44,8 @@ function render_page(array $o): never
     http_response_code($status);
     security_headers();
     header('Content-Type: text/html; charset=utf-8');
-    header("Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; img-src 'self' data: https:; font-src https://fonts.gstatic.com; connect-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'; object-src 'none'");
+    $g = !empty($o['google']); // page avec le bouton « Continuer avec Google » : autorise uniquement Google Identity Services
+    header("Content-Security-Policy: default-src 'self'; script-src 'self'" . ($g ? ' https://accounts.google.com/gsi/client' : '') . "; style-src 'self' https://fonts.googleapis.com" . ($g ? ' https://accounts.google.com/gsi/style' : '') . "; img-src 'self' data: https:; font-src https://fonts.gstatic.com; connect-src 'self'" . ($g ? ' https://accounts.google.com/gsi/' : '') . ($g ? '; frame-src https://accounts.google.com/gsi/' : '') . "; form-action 'self'; base-uri 'none'; frame-ancestors 'none'; object-src 'none'");
     if (empty($o['no_cache'])) { header('Cache-Control: public, max-age=300'); } else { header('Cache-Control: no-store'); }
 
     $ld = [];
