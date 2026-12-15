@@ -96,7 +96,7 @@ function render_page(array $o): never
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Figtree:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/site.css?v=7">
+<link rel="stylesheet" href="/assets/site.css?v=12">
 <?php foreach ((array) ($o['extra_css'] ?? []) as $css): ?><link rel="stylesheet" href="<?= h($css) ?>">
 <?php endforeach; ?>
 <?php foreach ((array) ($o['head_js'] ?? []) as $js): ?><script src="<?= h($js) ?>"></script>
@@ -110,8 +110,10 @@ function render_page(array $o): never
 <a class="skip" href="#main">Aller au contenu</a>
 <header class="top">
   <a class="brand" href="/" aria-label="Incognito — accueil"><img src="/logo.webp" alt="" width="36" height="36"><span>INCOGNITO</span></a>
-  <nav aria-label="Navigation principale">
-    <?php foreach (nav_items() as $n): ?><a href="<?= h($n[0]) ?>"<?= ($n[0] === $path || ($n[0] === '/blog' && str_starts_with($path, '/blog/'))) ? ' aria-current="page"' : '' ?>><?= h($n[1]) ?></a><?php endforeach; ?>
+  <a class="btn top-cta" href="/jouer">Jouer</a>
+  <button class="burger" id="burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menu"><i></i><i></i><i></i></button>
+  <nav id="menu" aria-label="Navigation principale">
+    <?php foreach (nav_items() as $n): if ($n[0] === '/jouer') { continue; } ?><a href="<?= h($n[0]) ?>"<?= ($n[0] === $path || ($n[0] === '/blog' && str_starts_with($path, '/blog/'))) ? ' aria-current="page"' : '' ?>><?= h($n[1]) ?></a><?php endforeach; ?>
   </nav>
 </header>
 <main id="main">
@@ -141,6 +143,7 @@ function render_page(array $o): never
   </nav>
   <p>© <?= gmdate('Y') ?> Incognito. Le jeu de déduction qui se joue entre amis.</p>
 </footer>
+<script src="/assets/nav.js" defer></script>
 <script src="/assets/install.js" defer></script>
 <?php foreach ((array) ($o['extra_js'] ?? []) as $js): ?><script src="<?= h($js) ?>" defer></script>
 <?php endforeach; ?>
