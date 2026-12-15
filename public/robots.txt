@@ -3,4 +3,16 @@ Allow: /
 Disallow: /api/
 Disallow: /compte
 
+# Robots de recherche et d'assistants IA : autorisés explicitement (mêmes zones interdites que pour tous).
+# Les réponses IA de Google (AI Overviews, mode IA) reprennent l'index Google : elles passent par Googlebot, couvert ci-dessus.
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+Allow: /
+Disallow: /api/
+Disallow: /compte
+
 Sitemap: https://undercover-en-ligne.fr/sitemap.xml

@@ -254,6 +254,7 @@ function route_page(string $path): never
     if (isset($legal[$path])) { $p = $legal[$path]; render_page($p + ['path' => $path]); }
     if ($path === '/blog') { page_blog(); }
     if ($path === '/blog/feed.xml') { page_blog_feed(); }
+    if ($path === '/llms.txt') { page_llms(); }
     if (preg_match('#^/blog/([a-z0-9-]+)$#', $path, $m)) { page_blog_article($m[1]); } // inconnu : on retombe sur la 404
     switch ($path) {
         case '/': page_home();
@@ -288,5 +289,22 @@ function sitemap(): never
         echo '<url><loc>' . h(abs_url($p)) . '</loc>' . (isset($u[3]) ? '<lastmod>' . $u[3] . '</lastmod>' : '') . '<changefreq>' . $freq . '</changefreq><priority>' . $prio . "</priority></url>\n";
     }
     echo '</urlset>';
+    exit;
+}
+
+/** /llms.txt : résumé du site en texte simple pour les assistants IA (convention llms.txt). Généré : suit les articles ajoutés. */
+function page_llms(): never
+{
+    security_headers();
+    header('Content-Type: text/plain; charset=utf-8');
+    header('Cache-Control: public, max-age=3600');
+    $o = "# Incognito\n\n> Incognito est un jeu Undercover en ligne gratuit (rôles Civil, Undercover et Mr. White), jouable en vocal dans le navigateur ou sur un seul téléphone, de 3 à 12 joueurs, sans installation.\n\n";
+    $o .= "## Jouer\n\n- [Jouer à Undercover](" . abs_url('/jouer') . ") : le jeu, en ligne ou sur un seul téléphone\n- [Classement](" . abs_url('/classement') . ") : meilleurs joueurs du mois et de tous les temps\n\n";
+    $o .= "## Règles et guides\n\n";
+    foreach (content_pages() as $path => $p) { $o .= '- [' . $p['h1'] . '](' . abs_url($path) . ') : ' . $p['desc'] . "\n"; }
+    $o .= "\n## Blog\n\n";
+    foreach (blog_articles() as $slug => $a) { $o .= '- [' . $a['h1'] . '](' . abs_url('/blog/' . $slug) . ') : ' . $a['desc'] . "\n"; }
+    $o .= "\n## Autres\n\n- [Plan du site](" . abs_url('/sitemap.xml') . ")\n- [Flux RSS du blog](" . abs_url('/blog/feed.xml') . ")\n";
+    echo $o;
     exit;
 }
