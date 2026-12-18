@@ -49,6 +49,7 @@ Obtenir quelques liens depuis des sites réels (forums, Discord, réseaux sociau
 
 ## Sujets à traiter (un par passage, dans cet ordre ; cocher quand publié)
 Déjà publiés le 15/12 : mots (40 paires), démasquer l'undercover, jouer l'infiltré / Mr. White, modes de jeu, variantes.
+Publiés le 18/12 (requêtes vues dans Search Console, 0 clic pour l'instant : mister white, mr white jeu, jeu mr white, mr white jeu en français, mister white jeu en ligne, undercover jeu exemple, rules undercover, mr white game) : règles de Mister White et partie en ligne, deviner le mot des civils, exemple de partie tour par tour, règles en anglais.
 
 - [ ] Réveillon et fêtes : paires de mots sur le thème des fêtes pour jouer à Undercover le 24 et le 31 décembre — requête « undercover soirée nouvel an / noël »
 - [ ] Undercover à 3 joueurs : comment jouer à trois (rôles, nombre d'infiltrés, pièges) — « undercover à 3 joueurs »
@@ -57,7 +58,7 @@ Déjà publiés le 15/12 : mots (40 paires), démasquer l'undercover, jouer l'in
 - [ ] Mots Undercover faciles pour enfants et en famille — « mots undercover enfants »
 - [ ] Mots Undercover thème cinéma, séries et musique — « mots undercover cinéma »
 - [ ] Jouer à Undercover en visio, sur Discord ou WhatsApp : mise en place pas à pas — « undercover discord / visio »
-- [ ] Mr. White éliminé : comment deviner le mot des civils (méthode en 4 étapes) — « mr white undercover deviner »
+- [x] Mr. White éliminé : comment deviner le mot des civils (méthode en 4 étapes) — « mr white undercover deviner » (publié le 18/12)
 - [ ] Les erreurs de débutant à Undercover — « astuces undercover »
 - [ ] Undercover et Loup-Garou : en quoi ces jeux de déduction diffèrent — « jeux comme undercover »
 - [ ] Organiser un tournoi Undercover entre amis : manches, points, classement — « tournoi undercover »
